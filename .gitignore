@@ -1,0 +1,54 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local databases and generated data
+*.db
+*.sqlite
+*.sqlite3
+data/output/*
+!data/output/.gitkeep
+data-engineering/output/
+
+# Uploads and local storage
+uploads/
+backend/uploads/
+storage/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Tooling and OS
+.coverage
+htmlcov/
+.DS_Store
+.idea/
+.vscode/
+*.log

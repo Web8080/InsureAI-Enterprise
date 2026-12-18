@@ -1,0 +1,16 @@
+"use client";
+import { ModulePage } from "@/components/module";
+export default function Page() {
+  return <ModulePage title="AI operations" description="Systems, agents, runs and traces, models, prompts, routing, retrieval, evaluations, fine-tuning and optimisation, all versioned and audited." tabs={[
+    { label: "AI systems", path: "/governance/ai-systems", description: "Registered AI systems with owner, purpose and risk tier." },
+    { label: "Agents", path: "/ai/agents", description: "Agents, their tools and permission scopes. Tool access is least-privilege." },
+    { label: "Runs and traces", path: "/ai/runs", description: "Individual AI runs with inputs, outputs, latency, tokens and trace references." },
+    { label: "Models", path: "/ai/models", description: "Model versions in use, evaluation status and rollout state." },
+    { label: "Prompts", path: "/ai/prompts", description: "Versioned prompt templates. Changes require evaluation before release." },
+    { label: "Routing", render: () => <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-slate-700"><p>{"Routing decides which model or agent handles a request based on task type, risk tier, cost and latency budgets, with fallbacks when a provider degrades. High-risk tasks route to stronger models and always to human approval for consequential actions. Routing rules are reviewed with observability data on the AI observability page."}</p><p>Configuration changes in this area are versioned, evaluated where they affect AI behaviour, and written to the audit trail. No figures are shown here because this section is configuration, not reporting.</p></div> },
+    { label: "RAG explorer", path: "/ai/rag/search?q=policy", description: "Sample retrieval over the knowledge base. Use Customer service knowledge search for interactive queries with citations." },
+    { label: "Evaluations", path: "/ai/evaluations", description: "Offline and scheduled evaluations: accuracy, citation quality, bias checks and refusal behaviour." },
+    { label: "Fine-tuning", render: () => <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-slate-700"><p>{"Fine-tuning is used sparingly, only where prompting and retrieval cannot reach the required quality, and only on governed, consented datasets with documented lineage. Candidate models must pass the same evaluation gates as any release, plus regression checks against the base model."}</p><p>Configuration changes in this area are versioned, evaluated where they affect AI behaviour, and written to the audit trail. No figures are shown here because this section is configuration, not reporting.</p></div> },
+    { label: "Optimisation", render: () => <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-slate-700"><p>{"Optimisation balances quality, latency and cost: prompt compression, caching of stable retrieval results, model tiering by risk, and token budgets per workflow. Changes are measured against evaluations and observability, never shipped on intuition alone."}</p><p>Configuration changes in this area are versioned, evaluated where they affect AI behaviour, and written to the audit trail. No figures are shown here because this section is configuration, not reporting.</p></div> },
+  ]} />;
+}

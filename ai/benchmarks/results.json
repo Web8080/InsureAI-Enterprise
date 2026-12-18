@@ -1,0 +1,24 @@
+{
+  "provider": "local",
+  "model": "local-deterministic-v1",
+  "cost": "0 (local, labelled)",
+  "claim_analysis": {
+    "iterations": 200,
+    "total_seconds": 0.014,
+    "avg_latency_ms": 0.07,
+    "throughput_per_sec": 14294.5
+  },
+  "document_classification": {
+    "iterations": 200,
+    "total_seconds": 0.0003,
+    "avg_latency_ms": 0.001,
+    "throughput_per_sec": 704333.2
+  },
+  "embedding": {
+    "iterations": 200,
+    "total_seconds": 0.012,
+    "avg_latency_ms": 0.06,
+    "throughput_per_sec": 16683.8
+  },
+  "note": "Measured on this machine by running the harness. Synthetic inputs."
+}

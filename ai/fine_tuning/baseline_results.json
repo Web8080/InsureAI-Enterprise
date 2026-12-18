@@ -1,0 +1,21 @@
+{
+  "engine": "naive_bayes_local",
+  "synthetic_data": true,
+  "train_size": 113,
+  "test_size": 25,
+  "accuracy": 0.96,
+  "per_label_accuracy": {
+    "invoice": 1.0,
+    "photo_evidence": 0.0,
+    "police_report": 1.0,
+    "proof_of_ownership": 1.0,
+    "repair_estimate": 1.0
+  },
+  "dataset_stats": {
+    "raw": 242,
+    "clean": 162,
+    "train": 113,
+    "val": 24,
+    "test": 25
+  }
+}

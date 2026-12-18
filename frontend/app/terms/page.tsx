@@ -1,0 +1,5 @@
+import { ProsePage } from "@/components/public";
+export const metadata = { title: "Terms of use" };
+export default function Page() {
+  return <ProsePage eyebrow="Terms" title="Terms of use" intro="The terms that govern use of this website and portal. Insurance contracts are governed by their policy wording." sections={[["Using this site", ["You may use this site to learn about our products, manage your account and report claims. You must not attempt to access another customer account, probe security controls, or submit false information.", "This is a demonstration environment with synthetic data. Nothing here is an offer of insurance, and cover is only in force when a policy is issued and the premium arrangements are agreed."]], ["Accounts", ["Keep your credentials confidential and tell us immediately if you suspect misuse. We may suspend accounts that present a security risk and will explain why and how to restore access."]], ["Liability and changes", ["We work to keep information accurate and the service available, but summaries do not replace policy wording. We may update these terms and will highlight material changes before they take effect."]]]} />;
+}

@@ -1,0 +1,202 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend lint and tests
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./ci-test.db
+      JWT_SECRET: ci-only-not-a-real-secret
+      SEED_DEMO_DATA: "true"
+      SEED_PASSWORD: ChangeMe123!
+      AI_PROVIDER: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install ruff pytest
+      - name: Lint with ruff
+        run: ruff check backend tests
+      - name: Run backend tests (SQLite)
+        run: python -m pytest tests -q
+
+  frontend:
+    name: Frontend typecheck and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package.json
+      - name: Install dependencies (npm ci when a lockfile exists)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo "No package-lock.json yet, falling back to npm install."
+            npm install
+          fi
+      - name: Typecheck when the script exists
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.typecheck ? 0 : 1)"; then
+            npm run typecheck
+          else
+            echo "No typecheck script in frontend/package.json, skipping."
+          fi
+      - name: Build
+        run: npm run build
+
+  data-pipeline:
+    name: Data pipeline smoke test
+    if: hashFiles('data-engineering/**') != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Data engineering unit tests (stdlib only)
+        working-directory: data-engineering
+        run: python -m unittest discover -s tests -v
+      - name: Generate small synthetic dataset with injected defects
+        run: python data/generate_synthetic.py --dirty-rate 0.02
+      - name: Run ETL pipeline and quality gate
+        working-directory: data-engineering
+        run: |
+          python -m data_engineering.pipeline run
+          python -m data_engineering.pipeline quality
+          python -m data_engineering.pipeline lineage
+
+  ai-evaluation:
+    name: AI evaluation
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./ci-eval.db
+      JWT_SECRET: ci-only-not-a-real-secret
+      AI_PROVIDER: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install pytest
+      - name: Run evaluation suite
+        # Honest tolerance: exit code 5 means pytest collected no tests.
+        # That is reported loudly but does not fail the build until an
+        # evaluation suite exists. Any real test failure still fails.
+        run: |
+          if [ -f evaluation/run_evaluation.py ]; then
+            python evaluation/run_evaluation.py
+          else
+            set +e
+            python -m pytest tests -q -k evaluation
+            code=$?
+            set -e
+            if [ "$code" -eq 5 ]; then
+              echo "::warning::No evaluation tests collected yet. Add evaluation/run_evaluation.py or tests matching -k evaluation."
+              exit 0
+            fi
+            exit "$code"
+          fi
+
+  security:
+    name: Security scans (non-blocking audit, blocking secret scan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan with gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pip-audit (non-blocking, findings must be triaged)
+        continue-on-error: true
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: npm audit (non-blocking, findings must be triaged)
+        continue-on-error: true
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then
+            npm audit --audit-level=high
+          else
+            echo "No package-lock.json, npm audit needs one. Skipping until the lockfile is committed."
+          fi
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+      - name: Analyse
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  containers:
+    name: Container builds (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build -t insureai-backend:ci ./backend
+      - name: Build frontend image
+        run: |
+          docker build -t insureai-frontend:ci \
+            --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000 \
+            ./frontend
+      - name: Validate compose file
+        run: docker compose config --quiet

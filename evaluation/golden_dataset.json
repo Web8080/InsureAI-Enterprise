@@ -1,0 +1,12 @@
+{
+  "dataset": "golden_v1",
+  "synthetic": true,
+  "note": "Synthetic golden cases for the local deterministic provider. Real metrics are computed by running it.",
+  "cases": [
+    {"id": "eval-1", "claim_type": "motor_accident", "description": "Car collision damage, need repair at garage", "product": "motor", "amount": 1800, "documents": ["photo of damage", "police report", "repair estimate from garage", "third party details"], "expected_recommendation_contains": "likely_covered", "expected_citation_product": "motor"},
+    {"id": "eval-2", "claim_type": "motor_accident", "description": "Damage while racing on a track, alcohol involved", "product": "motor", "amount": 4000, "documents": ["photo"], "expected_recommendation_contains": "not_covered", "expected_citation_product": "motor"},
+    {"id": "eval-3", "claim_type": "water_damage", "description": "Burst pipe water damage to kitchen floor", "product": "home", "amount": 1500, "documents": [], "expected_recommendation_contains": "evidence", "expected_citation_product": "home"},
+    {"id": "eval-4", "claim_type": "theft", "description": "Bicycle theft from locked shed", "product": "home", "amount": 800, "documents": ["police report", "photo", "proof of ownership receipt"], "expected_recommendation_contains": "likely_covered", "expected_citation_product": "home"},
+    {"id": "eval-5", "claim_type": "fire", "description": "Kitchen fire damage to contents", "product": "home", "amount": 3000, "documents": ["photo of fire damage", "fire report", "inventory"], "expected_recommendation_contains": "likely_covered", "expected_citation_product": "home"}
+  ]
+}

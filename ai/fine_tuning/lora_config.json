@@ -1,0 +1,9 @@
+{
+  "method": "LoRA / QLoRA",
+  "base_model": "small open instruct model (operator choice)",
+  "lora_r": 16, "lora_alpha": 32, "lora_dropout": 0.05,
+  "target_modules": ["q_proj", "v_proj"],
+  "quantisation": "4bit NF4 for QLoRA",
+  "epochs": 3, "learning_rate": 0.0002, "batch_size": 8, "max_seq_len": 1024,
+  "boundary": "Training script is guarded: it requires a GPU plus torch, transformers, peft and trl, none of which are installed in the default environment. Dataset preparation and the baseline classifier run locally and produce real metrics. No fine-tuned model is claimed."
+}
