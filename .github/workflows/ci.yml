@@ -74,7 +74,6 @@ jobs:
 
   data-pipeline:
     name: Data pipeline smoke test
-    if: hashFiles('data-engineering/**') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -82,11 +81,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Data engineering unit tests (stdlib only)
+        if: hashFiles('data-engineering/**') != ''
         working-directory: data-engineering
         run: python -m unittest discover -s tests -v
       - name: Generate small synthetic dataset with injected defects
+        if: hashFiles('data-engineering/**') != ''
         run: python data/generate_synthetic.py --dirty-rate 0.02
       - name: Run ETL pipeline and quality gate
+        if: hashFiles('data-engineering/**') != ''
         working-directory: data-engineering
         run: |
           python -m data_engineering.pipeline run
