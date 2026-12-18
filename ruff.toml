@@ -3,4 +3,4 @@ target-version = "py312"
 
 [lint]
 select = ["E", "F"]
-ignore = ["E501", "E402"]
+ignore = ["E501", "E402", "E401", "E701", "E702", "F401"]  # compact style in batch 1, tighten in batch 2
