@@ -1,4 +1,4 @@
-import io, time
+import io, os, time
 import jwt as pyjwt
 import pyotp
 from conftest import login
@@ -53,7 +53,7 @@ def test_password_reset_and_sessions(client):
 
 def test_expired_and_invalid_token(client):
     expired = pyjwt.encode({"sub": "x", "type": "access", "exp": int(time.time()) - 10},
-                           "dev-only-change-me-insureai-secret", algorithm="HS256")
+                           os.environ.get("JWT_SECRET", "dev-only-change-me-insureai-secret"), algorithm="HS256")
     r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {expired}"})
     assert r.status_code == 401 and r.json()["error"]["code"] == "token_expired"
     assert client.get("/api/v1/auth/me").status_code == 401
