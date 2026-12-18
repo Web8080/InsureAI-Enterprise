@@ -4,7 +4,9 @@
 
 - URL: https://github.com/Web8080/InsureAI-Enterprise
 - Visibility: public
-- Batch 1 commit: recorded below after the batch 1 push (see git log)
+- Batch 1 commit: 5f136e994cbee33a6094af04f93d2f4aaafec453, followed by CI fix commits bc201f5, 80b41b8, 4d7e671, e962c0c, 8d635c1 and c25659f (HEAD after batch 1 CI fixes)
+- Batch 1 CI: run 50289109828, all 8 jobs success (backend lint and tests, frontend typecheck and build, AI evaluation, data pipeline smoke test, security scans, CodeQL python, CodeQL javascript-typescript, container builds)
+- Note for batch 2: the CI fix commits were made through the GitHub API, so pull or rebase local main onto origin/main before committing batch 2
 - Batch 1 date: Friday 18 December 2026
 - Batch 2 date: Saturday 19 December 2026, final push (scheduled run insureai-enterprise-batch-2-final)
 
